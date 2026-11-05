@@ -1,0 +1,27 @@
+# 系統與編輯器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude Code 個人設定
+.claude/settings.local.json
+
+# 暫存與 log
+*.log
+.odin/
+
+# 秘密（不可進 git）
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+keystore.properties
+
+# Terraform（state 只在本機；lock 檔要進 git）
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

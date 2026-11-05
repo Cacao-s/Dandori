@@ -1,0 +1,33 @@
+# 專案進度
+
+> 最後更新：2026-11-05
+> 這份只追蹤階段與進度；內容細節見下方〈文件〉。做法見 `docs/dev-handbook.md`。
+
+- Current focus: 階段 1 產品定義（`/discover`）
+- Next action: 執行 `/discover`，從 `SPEC.md` 的筆記出發發散提問
+
+## Phase 1 階段進度：0%
+
+> 第一版。5 個階段平均。
+
+- 階段 1 產品定義：[----------] 0%（`docs/product/`）
+- 階段 2 技術選型：[----------] 0%（`docs/tech-decisions.md`）
+- 階段 3 UI/UX 設計：[----------] 0%（`docs/design.md`）
+- 階段 4 架構設計：[----------] 0%（`docs/data-model.md`、`docs/auth-design.md`）
+- 階段 5 開發實作：[----------] 0%
+
+### Phase 1 開發追蹤
+
+（階段 4 完成後拆成模組 M1、M2…）
+
+## 文件
+
+### Phase 1
+
+- 開發心法（建立）：`docs/dev-handbook.md`
+- 最初筆記：`SPEC.md`
+- 產品探索問答（建立中）：`docs/product/discover-qa.md`
+
+## Blockers
+
+- 無
