@@ -4,13 +4,13 @@
 > 這份只追蹤階段與進度；內容細節見下方〈文件〉。做法見 `docs/dev-handbook.md`。
 
 - Current focus: 階段 1 產品定義（`/discover`）
-- Next action: 執行 `/discover`，從 `SPEC.md` 的筆記出發發散提問
+- Next action: 使用者回答 `docs/product/discover-qa.md` 第一批 WD-01～WD-13（建議先回 WD-13）
 
-## Phase 1 階段進度：0%
+## Phase 1 階段進度：2%
 
 > 第一版。5 個階段平均。
 
-- 階段 1 產品定義：[----------] 0%（`docs/product/`）
+- 階段 1 產品定義：[#---------] 10%（`docs/product/`）
 - 階段 2 技術選型：[----------] 0%（`docs/tech-decisions.md`）
 - 階段 3 UI/UX 設計：[----------] 0%（`docs/design.md`）
 - 階段 4 架構設計：[----------] 0%（`docs/data-model.md`、`docs/auth-design.md`）
