@@ -10,6 +10,14 @@ Dandori（段取り，日文「事前安排、準備」，取「段取り八分�
 
 **一律照 `docs/dev-handbook.md`**：階段順序、問答文件格式、Phase 管理、進度格式、哪些事要使用者本人做。
 
+## 使用者指令
+
+- **「我要 COWORK」**：直接執行下面這行，用 Claude 桌面版開一個 Cowork 工作階段並附上本專案資料夾，不用再確認：
+
+  ```powershell
+  Start-Process 'claude://cowork/new?folder=D%3A%5Cgit%5CDandori'
+  ```
+
 ## 專案原則
 
 （待 `/discover` 定案後補上，例如：平台、是否需要後端、離線需求、隱私。）
