@@ -1,4 +1,4 @@
-# Morsel
+# Dandori
 
 > ⚠ 本文件是最初的想法筆記，原樣保留，不受其結構限制。
 > `/discover` 會從這裡出發，把需求整理到 `docs/product/`；兩者不一致時以 `docs/product/` 為準。
