@@ -1,0 +1,177 @@
+{
+  "description": "計價的共用測試案例（D-16）：購物車＋活動＋時間 → 小計、折扣、應收、套用的活動。規則見 features.md F5。2026-12-15 是週二；daysMask 第 0 位是週日。",
+  "cases": [
+    {
+      "name": "沒有活動",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 },
+        { "item": "pudding", "category": "dessert", "price": 45, "qty": 1 }
+      ],
+      "promotions": [],
+      "expected": { "subtotal": 105, "discount": 0, "total": 105, "promotion": null }
+    },
+    {
+      "name": "飲料第二杯半價",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 },
+        { "item": "pudding", "category": "dessert", "price": 45, "qty": 1 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "第二杯半價", "kind": "second", "scope": "category", "targets": ["drink"], "payPercent": 50 }
+      ],
+      "expected": { "subtotal": 105, "discount": 15, "total": 90, "promotion": "p1" }
+    },
+    {
+      "name": "第二件優惠：由高到低兩兩一組，較便宜的那件打折，四捨五入",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "green", "category": "drink", "price": 35, "qty": 1 },
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 },
+        { "item": "milk", "category": "drink", "price": 50, "qty": 1 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "第二杯半價", "kind": "second", "scope": "all", "targets": [], "payPercent": 50 }
+      ],
+      "expected": { "subtotal": 145, "discount": 32, "total": 113, "promotion": "p1" }
+    },
+    {
+      "name": "第二件優惠：單數件，落單的那件不打折",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 3 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "第二杯半價", "kind": "second", "scope": "all", "targets": [], "payPercent": 50 }
+      ],
+      "expected": { "subtotal": 90, "discount": 15, "total": 75, "promotion": "p1" }
+    },
+    {
+      "name": "買一送一（付 0%）",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "買一送一", "kind": "second", "scope": "item", "targets": ["tea"], "payPercent": 0 }
+      ],
+      "expected": { "subtotal": 60, "discount": 30, "total": 30, "promotion": "p1" }
+    },
+    {
+      "name": "時段優惠：開始時間算在內",
+      "now": "2026-12-15T14:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 },
+        { "item": "pudding", "category": "dessert", "price": 45, "qty": 1 }
+      ],
+      "promotions": [
+        { "id": "p2", "name": "下午茶八折", "kind": "timed", "scope": "all", "targets": [], "payPercent": 80, "daysMask": 62, "startTime": "14:00", "endTime": "17:00" }
+      ],
+      "expected": { "subtotal": 105, "discount": 21, "total": 84, "promotion": "p2" }
+    },
+    {
+      "name": "時段優惠：開始前不套用",
+      "now": "2026-12-15T13:59",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p2", "name": "下午茶八折", "kind": "timed", "scope": "all", "targets": [], "payPercent": 80, "daysMask": 62, "startTime": "14:00", "endTime": "17:00" }
+      ],
+      "expected": { "subtotal": 60, "discount": 0, "total": 60, "promotion": null }
+    },
+    {
+      "name": "時段優惠：結束時間不算在內",
+      "now": "2026-12-15T17:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p2", "name": "下午茶八折", "kind": "timed", "scope": "all", "targets": [], "payPercent": 80, "daysMask": 62, "startTime": "14:00", "endTime": "17:00" }
+      ],
+      "expected": { "subtotal": 60, "discount": 0, "total": 60, "promotion": null }
+    },
+    {
+      "name": "星期不符不套用（只有週一）",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p2", "name": "週一八折", "kind": "timed", "scope": "all", "targets": [], "payPercent": 80, "daysMask": 2 }
+      ],
+      "expected": { "subtotal": 60, "discount": 0, "total": 60, "promotion": null }
+    },
+    {
+      "name": "日期過了不套用",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p2", "name": "週年慶", "kind": "timed", "scope": "all", "targets": [], "payPercent": 80, "startDate": "2026-12-01", "endDate": "2026-12-14" }
+      ],
+      "expected": { "subtotal": 60, "discount": 0, "total": 60, "promotion": null }
+    },
+    {
+      "name": "日期最後一天仍套用",
+      "now": "2026-12-15T23:59",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p2", "name": "週年慶", "kind": "timed", "scope": "all", "targets": [], "payPercent": 80, "startDate": "2026-12-01", "endDate": "2026-12-15" }
+      ],
+      "expected": { "subtotal": 60, "discount": 12, "total": 48, "promotion": "p2" }
+    },
+    {
+      "name": "關閉的活動不套用",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "第二杯半價", "kind": "second", "scope": "all", "targets": [], "payPercent": 50, "active": false }
+      ],
+      "expected": { "subtotal": 60, "discount": 0, "total": 60, "promotion": null }
+    },
+    {
+      "name": "兩個活動取折最多的",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 },
+        { "item": "pudding", "category": "dessert", "price": 45, "qty": 1 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "第二杯半價", "kind": "second", "scope": "category", "targets": ["drink"], "payPercent": 50 },
+        { "id": "p2", "name": "全店八折", "kind": "timed", "scope": "all", "targets": [], "payPercent": 80 }
+      ],
+      "expected": { "subtotal": 105, "discount": 21, "total": 84, "promotion": "p2" }
+    },
+    {
+      "name": "折扣一樣多時取排在前面的",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 2 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "第二杯半價", "kind": "second", "scope": "all", "targets": [], "payPercent": 50 },
+        { "id": "p2", "name": "七五折", "kind": "timed", "scope": "all", "targets": [], "payPercent": 75 }
+      ],
+      "expected": { "subtotal": 60, "discount": 15, "total": 45, "promotion": "p1" }
+    },
+    {
+      "name": "兌換的品項不算小計、不參加活動",
+      "now": "2026-12-15T15:00",
+      "lines": [
+        { "item": "tea", "category": "drink", "price": 30, "qty": 1, "redeemed": true },
+        { "item": "tea", "category": "drink", "price": 30, "qty": 1 }
+      ],
+      "promotions": [
+        { "id": "p1", "name": "第二杯半價", "kind": "second", "scope": "all", "targets": [], "payPercent": 50 }
+      ],
+      "expected": { "subtotal": 30, "discount": 0, "total": 30, "promotion": null }
+    }
+  ]
+}

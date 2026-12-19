@@ -1,0 +1,20 @@
+shop:
+SELECT * FROM shop WHERE id = 'shop';
+
+insertShop:
+INSERT INTO shop(id, shop_name, redeem_threshold, created_at, updated_at) VALUES ('shop', ?, ?, ?, ?);
+
+updateShop:
+UPDATE shop SET shop_name = ?, redeem_threshold = ?, updated_at = ? WHERE id = 'shop';
+
+setLastBackup:
+UPDATE shop SET last_backup_at = ? WHERE id = 'shop';
+
+quickNotes:
+SELECT * FROM quick_note ORDER BY sort_order;
+
+insertQuickNote:
+INSERT INTO quick_note(id, text, sort_order) VALUES (?, ?, ?);
+
+deleteQuickNotes:
+DELETE FROM quick_note;

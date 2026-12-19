@@ -1,0 +1,49 @@
+{
+  "description": "流水帳的共用測試案例（D-16）：一連串操作 → 每一步之後的庫存量與會員點數。規則見 features.md F2、F3、F7。兌換門檻 10 點。",
+  "threshold": 10,
+  "items": [
+    { "key": "tea", "price": 30, "trackStock": false, "earnsPoints": true },
+    { "key": "pudding", "price": 45, "trackStock": true, "earnsPoints": true },
+    { "key": "cake", "price": 60, "trackStock": true, "earnsPoints": false }
+  ],
+  "cases": [
+    {
+      "name": "補貨、結帳、兌換、作廢、盤點",
+      "steps": [
+        { "op": "restock", "item": "pudding", "qty": 5,
+          "expect": { "stock": { "pudding": 5, "cake": 0 }, "points": 0 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "tea", "qty": 8 }, { "item": "pudding", "qty": 2 } ],
+          "expect": { "stock": { "pudding": 3, "cake": 0 }, "points": 10 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "tea", "qty": 1, "redeemed": true }, { "item": "pudding", "qty": 1 } ],
+          "expect": { "stock": { "pudding": 2, "cake": 0 }, "points": 1 } },
+        { "op": "void", "order": 2,
+          "expect": { "stock": { "pudding": 3, "cake": 0 }, "points": 10 } },
+        { "op": "count", "item": "pudding", "actual": 2,
+          "expect": { "stock": { "pudding": 2, "cake": 0 }, "points": 10 } },
+        { "op": "checkout", "member": false, "lines": [ { "item": "cake", "qty": 1 } ], "error": "OUT_OF_STOCK",
+          "expect": { "stock": { "pudding": 2, "cake": 0 }, "points": 10 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "pudding", "qty": 3 } ], "error": "OUT_OF_STOCK",
+          "expect": { "stock": { "pudding": 2, "cake": 0 }, "points": 10 } },
+        { "op": "restock", "item": "cake", "qty": 2,
+          "expect": { "stock": { "pudding": 2, "cake": 2 }, "points": 10 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "cake", "qty": 1, "redeemed": true } ], "error": "NOT_EARNABLE",
+          "expect": { "stock": { "pudding": 2, "cake": 2 }, "points": 10 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "cake", "qty": 2 } ],
+          "expect": { "stock": { "pudding": 2, "cake": 0 }, "points": 10 } }
+      ]
+    },
+    {
+      "name": "點數不夠不能兌換，一筆可兌換多件",
+      "steps": [
+        { "op": "checkout", "member": true, "lines": [ { "item": "tea", "qty": 19 } ],
+          "expect": { "stock": { "pudding": 0, "cake": 0 }, "points": 19 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "tea", "qty": 1, "redeemed": true }, { "item": "tea", "qty": 1, "redeemed": true } ], "error": "POINTS_SHORT",
+          "expect": { "stock": { "pudding": 0, "cake": 0 }, "points": 19 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "tea", "qty": 1 } ],
+          "expect": { "stock": { "pudding": 0, "cake": 0 }, "points": 20 } },
+        { "op": "checkout", "member": true, "lines": [ { "item": "tea", "qty": 1, "redeemed": true }, { "item": "tea", "qty": 1, "redeemed": true } ],
+          "expect": { "stock": { "pudding": 0, "cake": 0 }, "points": 0 } }
+      ]
+    }
+  ]
+}

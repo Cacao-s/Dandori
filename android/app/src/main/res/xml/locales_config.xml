@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App 內可以切換的語言（D-14）；預設的 values/ 是繁體中文 -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="zh-Hant" />
+    <locale android:name="en" />
+</locale-config>

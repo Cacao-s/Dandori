@@ -1,0 +1,68 @@
+categories:
+SELECT * FROM category WHERE deleted_at IS NULL ORDER BY sort_order, name;
+
+insertCategory:
+INSERT INTO category(id, name, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+
+updateCategory:
+UPDATE category SET name = ?, sort_order = ?, updated_at = ? WHERE id = ?;
+
+deleteCategory:
+UPDATE category SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+itemCountInCategory:
+SELECT COUNT(*) FROM item WHERE category_id = ? AND deleted_at IS NULL;
+
+items:
+SELECT * FROM item WHERE deleted_at IS NULL ORDER BY sort_order, name;
+
+itemById:
+SELECT * FROM item WHERE id = ?;
+
+insertItem:
+INSERT INTO item(id, category_id, name, price, earns_points, track_stock, sort_order, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateItem:
+UPDATE item SET category_id = ?, name = ?, price = ?, earns_points = ?, track_stock = ?, sort_order = ?, updated_at = ?
+WHERE id = ?;
+
+setSoldOut:
+UPDATE item SET sold_out = ?, updated_at = ? WHERE id = ?;
+
+deleteItem:
+UPDATE item SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+insertStockMove:
+INSERT INTO stock_move(id, item_id, qty, reason, order_id, staff_id, note, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+stockLevels:
+SELECT item_id, CAST(SUM(qty) AS INTEGER) AS qty FROM stock_move GROUP BY item_id;
+
+stockOf:
+SELECT CAST(COALESCE(SUM(qty), 0) AS INTEGER) FROM stock_move WHERE item_id = ?;
+
+movesForItem:
+SELECT m.id, m.qty, m.reason, m.note, m.created_at, s.name AS staff_name, o.serial AS order_serial
+FROM stock_move m
+JOIN staff s ON s.id = m.staff_id
+LEFT JOIN orders o ON o.id = m.order_id
+WHERE m.item_id = ?
+ORDER BY m.created_at DESC, m.rowid DESC
+LIMIT 200;
+
+saleMovesForOrder:
+SELECT * FROM stock_move WHERE order_id = ? AND reason = 'sale';
+
+imageStamps:
+SELECT item_id, updated_at FROM item_image;
+
+imageOf:
+SELECT image FROM item_image WHERE item_id = ?;
+
+setImage:
+INSERT OR REPLACE INTO item_image(item_id, image, updated_at) VALUES (?, ?, ?);
+
+deleteImage:
+DELETE FROM item_image WHERE item_id = ?;

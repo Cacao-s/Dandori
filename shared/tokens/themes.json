@@ -1,0 +1,53 @@
+{
+  "description": "主題的 design token（D-15）。目前是一組暫時的亮色與暗色，等使用者挑定視覺風格後替換；設定裡的「主題」切換亮色、暗色或跟隨系統。改這裡後執行 python tools/codegen/tokens.py 重新產生各平台程式碼。",
+  "themes": [
+    {
+      "id": "temporary",
+      "name": {
+        "zh-Hant": "暫時"
+      },
+      "dark": false,
+      "color": {
+        "background": "#F7F3EE",
+        "surface": "#FFFFFF",
+        "surfaceAlt": "#EFE7DD",
+        "onSurface": "#2B2118",
+        "muted": "#6F6052",
+        "outline": "#D8CBBC",
+        "primary": "#A8481F",
+        "onPrimary": "#FFFFFF",
+        "accent": "#2F6F62",
+        "onAccent": "#FFFFFF",
+        "danger": "#B3261E",
+        "onDanger": "#FFFFFF"
+      },
+      "shape": {
+        "radius": 12
+      }
+    },
+    {
+      "id": "temporary_dark",
+      "name": {
+        "zh-Hant": "暫時（暗色）"
+      },
+      "dark": true,
+      "color": {
+        "background": "#1C1814",
+        "surface": "#262019",
+        "surfaceAlt": "#352C24",
+        "onSurface": "#F2E9DF",
+        "muted": "#B5A797",
+        "outline": "#4D4136",
+        "primary": "#E58A5C",
+        "onPrimary": "#2B1206",
+        "accent": "#6FBFAE",
+        "onAccent": "#0D2621",
+        "danger": "#F2847B",
+        "onDanger": "#3B0906"
+      },
+      "shape": {
+        "radius": 12
+      }
+    }
+  ]
+}

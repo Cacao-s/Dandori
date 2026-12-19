@@ -1,0 +1,61 @@
+# 備份與還原（F10）：匯出 → 新增會員 → 還原匯出的檔 → 會員不見了（資料回到匯出當下）
+# 會操作系統的「儲存／開啟檔案」畫面（DocumentsUI），模擬器系統語言是英文。
+appId: com.ruru.dandori
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: language_1 }
+- extendedWaitUntil:
+    visible: "歡迎使用 Dandori"
+    timeout: 10000
+- tapOn: { id: setup_shop }
+- inputText: BackupShop
+- tapOn: { id: setup_owner }
+- inputText: Ming
+- tapOn: { id: setup_pin }
+- inputText: "1234"
+- tapOn: { id: setup_pin_again }
+- inputText: "1234"
+- hideKeyboard
+- tapOn: { id: setup_start }
+
+- tapOn: { id: nav_manage }
+- tapOn: { id: manage_settings }
+- assertVisible: "還沒有備份過"
+- tapOn: { id: backup_export }
+- tapOn: "(?i)save"
+- assertVisible: "備份完成"
+- assertVisible: { id: backup_last, text: ".*（0 天前）" }
+- assertNotVisible: { id: backup_banner }
+
+# 匯出之後才新增的會員
+- tapOn: { id: nav_members }
+- tapOn: { id: members_add }
+- tapOn: { id: member_phone }
+- inputText: "0911111111"
+- hideKeyboard
+- tapOn: { id: dialog_confirm }
+- assertVisible: { id: member_0911111111 }
+
+# 還原剛剛的備份檔
+- tapOn: { id: nav_manage }
+- tapOn: { id: manage_settings }
+- tapOn: { id: backup_restore }
+- tapOn: "dandori-.*\\.db"
+- assertVisible: "還原備份？"
+- tapOn: { id: confirm_ok }
+
+# App 重新啟動，回到登入畫面；會員不見、店名還在
+- extendedWaitUntil:
+    visible: { id: login_code }
+    timeout: 15000
+- assertVisible: "BackupShop"
+- tapOn: { id: key_1 }
+- tapOn: { id: login_next }
+- tapOn: { id: key_1 }
+- tapOn: { id: key_2 }
+- tapOn: { id: key_3 }
+- tapOn: { id: key_4 }
+- tapOn: { id: nav_members }
+- assertNotVisible: { id: member_0911111111 }
+- assertVisible: "還沒有會員；點餐時輸入電話就能新增"

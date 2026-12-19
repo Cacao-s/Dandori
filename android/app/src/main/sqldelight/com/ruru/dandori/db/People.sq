@@ -1,0 +1,52 @@
+allStaff:
+SELECT * FROM staff ORDER BY code;
+
+staffById:
+SELECT * FROM staff WHERE id = ?;
+
+staffByCode:
+SELECT * FROM staff WHERE code = ?;
+
+maxStaffCode:
+SELECT COALESCE(MAX(code), '000') FROM staff;
+
+activeOwnerCount:
+SELECT COUNT(*) FROM staff WHERE role = 'owner' AND active = 1;
+
+insertStaff:
+INSERT INTO staff(id, code, name, role, pin_hash, active, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, 1, ?, ?);
+
+updateStaff:
+UPDATE staff SET name = ?, role = ?, active = ?, updated_at = ? WHERE id = ?;
+
+updatePin:
+UPDATE staff SET pin_hash = ?, updated_at = ? WHERE id = ?;
+
+openClock:
+SELECT * FROM clock_record WHERE staff_id = ? AND out_at IS NULL ORDER BY in_at DESC LIMIT 1;
+
+clockById:
+SELECT * FROM clock_record WHERE id = ?;
+
+insertClock:
+INSERT INTO clock_record(id, staff_id, in_at) VALUES (?, ?, ?);
+
+closeClock:
+UPDATE clock_record SET out_at = ? WHERE id = ?;
+
+clockRecordsBetween:
+SELECT * FROM clock_record WHERE in_at >= ? AND in_at < ? ORDER BY in_at;
+
+shiftsBetween:
+SELECT * FROM shift WHERE deleted_at IS NULL AND date BETWEEN ? AND ? ORDER BY date, start_time;
+
+insertShift:
+INSERT INTO shift(id, staff_id, date, start_time, end_time, note, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updateShift:
+UPDATE shift SET staff_id = ?, date = ?, start_time = ?, end_time = ?, note = ?, updated_at = ? WHERE id = ?;
+
+deleteShift:
+UPDATE shift SET deleted_at = ?, updated_at = ? WHERE id = ?;

@@ -1,0 +1,44 @@
+memberByPhone:
+SELECT * FROM member WHERE phone = ? AND deleted_at IS NULL;
+
+memberById:
+SELECT * FROM member WHERE id = ?;
+
+searchMembers:
+SELECT m.*, CAST(COALESCE((SELECT SUM(p.points) FROM point_move p WHERE p.member_id = m.id), 0) AS INTEGER) AS points
+FROM member m
+WHERE m.deleted_at IS NULL
+  AND (m.phone LIKE '%' || :query || '%' OR COALESCE(m.name, '') LIKE '%' || :query || '%')
+ORDER BY m.created_at DESC
+LIMIT 200;
+
+insertMember:
+INSERT INTO member(id, phone, name, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?);
+
+updateMember:
+UPDATE member SET phone = ?, name = ?, note = ?, updated_at = ? WHERE id = ?;
+
+deleteMember:
+UPDATE member SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+pointsOf:
+SELECT CAST(COALESCE(SUM(points), 0) AS INTEGER) FROM point_move WHERE member_id = ?;
+
+insertPointMove:
+INSERT INTO point_move(id, member_id, points, reason, order_id, staff_id, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+pointNetForOrder:
+SELECT member_id, CAST(SUM(points) AS INTEGER) AS points FROM point_move WHERE order_id = ? GROUP BY member_id;
+
+ordersForMember:
+SELECT * FROM orders WHERE member_id = ? ORDER BY created_at DESC LIMIT 100;
+
+topItemsForMember:
+SELECT MAX(l.name) AS name, CAST(SUM(l.qty) AS INTEGER) AS qty
+FROM order_line l
+JOIN orders o ON o.id = l.order_id
+WHERE o.member_id = ? AND o.status <> 'void'
+GROUP BY l.item_id
+ORDER BY qty DESC, name
+LIMIT 5;

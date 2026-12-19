@@ -1,0 +1,200 @@
+# 一家店的一天（D-16）：開店設定 → 菜單 → 補貨 → 折扣 → 點餐結帳 → 出餐 → 會員 → 報表 → 員工打卡與登入
+# 執行：pwsh tools/scripts/e2e.ps1（平板模擬器要先開好、App 已安裝）
+# Android 的 inputText 不支援中文，輸入用英文；畫面上的中文用 assertVisible 檢查。
+appId: com.ruru.dandori
+---
+- launchApp:
+    clearState: true
+
+# 模擬器系統語言是英文：先在開店畫面把 App 語言切成繁體中文（畫面會重新建立）
+- tapOn: { id: language_1 }
+- extendedWaitUntil:
+    visible: "歡迎使用 Dandori"
+    timeout: 10000
+
+# 開店設定
+- tapOn: { id: setup_shop }
+- inputText: TeaHouse
+- tapOn: { id: setup_owner }
+- inputText: Ming
+- tapOn: { id: setup_pin }
+- inputText: "1234"
+- tapOn: { id: setup_pin_again }
+- inputText: "1234"
+- hideKeyboard
+- tapOn: { id: setup_start }
+- assertVisible: { id: nav_pos }
+# 剛開店不提醒備份（開店滿 7 天還沒備份才提醒）
+- assertNotVisible: { id: backup_banner }
+
+# 菜單：兩個類別、兩個品項（布丁追蹤數量）
+- tapOn: { id: nav_menu }
+- tapOn: { id: menu_add_category }
+- tapOn: { id: category_name }
+- inputText: Drinks
+- hideKeyboard
+- tapOn: { id: dialog_confirm }
+- tapOn: { id: menu_add_category }
+- tapOn: { id: category_name }
+- inputText: Desserts
+- hideKeyboard
+- tapOn: { id: dialog_confirm }
+- tapOn: { id: category_Drinks }
+- tapOn: { id: menu_add_item }
+- tapOn: { id: item_name }
+- inputText: Tea
+- tapOn: { id: item_price }
+- inputText: "30"
+- hideKeyboard
+- tapOn: { id: dialog_confirm }
+- assertVisible: { id: menu_item_Tea }
+- tapOn: { id: category_Desserts }
+- tapOn: { id: menu_add_item }
+- tapOn: { id: item_name }
+- inputText: Pudding
+- tapOn: { id: item_price }
+- inputText: "45"
+- hideKeyboard
+- tapOn: { id: item_track }
+- tapOn: { id: dialog_confirm }
+- assertVisible: { id: menu_item_Pudding }
+
+# 補貨（老闆）
+- tapOn: { id: nav_stock }
+- tapOn: { id: stock_restock }
+- tapOn: { id: restock_qty }
+- inputText: "5"
+- hideKeyboard
+- tapOn: { id: dialog_confirm }
+- assertVisible: ".*補貨 \\+5.*"
+
+# 折扣：飲料第二杯半價
+- tapOn: { id: nav_manage }
+- tapOn: { id: manage_promotions }
+- tapOn: { id: promo_add }
+- tapOn: { id: promo_name }
+- inputText: Half
+- hideKeyboard
+- tapOn: { id: promo_scope_1 }
+- tapOn: { id: promo_target_Drinks }
+- tapOn: { id: dialog_confirm }
+- assertVisible: { id: promo_Half }
+
+# 點餐：紅茶 ×2＋布丁，第二杯半價 → 應收 $90；新會員；現金 100 找 10
+- tapOn: { id: nav_pos }
+- tapOn: { id: item_Tea }
+- tapOn: { id: item_Tea }
+- tapOn: { id: item_Pudding }
+- assertVisible: { id: pos_total, text: "\\$90" }
+- tapOn: { id: pos_member_phone }
+- inputText: "0912345678"
+- hideKeyboard
+- tapOn: { id: pos_member_find }
+- assertVisible: "查無此號"
+- tapOn: { id: pos_member_create }
+- assertVisible: { id: pos_member }
+- takeScreenshot: 01_pos
+- tapOn: { id: pos_checkout }
+- tapOn: { id: cash_100 }
+- assertVisible: { id: checkout_change, text: "找零 \\$10" }
+- tapOn: { id: dialog_confirm }
+- assertVisible: "#001 已成立，找零 \\$10"
+- assertVisible: "點左邊的品項加入"
+
+# 出餐：製作中 → 可取餐 → 已完成
+- tapOn: { id: nav_board }
+- assertVisible: { id: "order_#001" }
+- takeScreenshot: 02_board
+- tapOn: { id: "advance_#001" }
+- assertVisible: "取餐了"
+- tapOn: { id: "advance_#001" }
+- assertNotVisible: { id: "advance_#001" }
+
+# 會員點數：紅茶 2＋布丁 1 → 3 點
+- tapOn: { id: nav_members }
+- tapOn: { id: member_0912345678 }
+- assertVisible: { id: member_points, text: "點數 3（門檻 10）" }
+
+# 庫存：布丁 5 − 1 = 4
+- tapOn: { id: nav_stock }
+- assertVisible: ".*銷售 -1 #001.*"
+
+# 報表
+- tapOn: { id: nav_manage }
+- tapOn: { id: manage_reports }
+- assertVisible: { id: report_revenue, text: "實收 \\$90" }
+- takeScreenshot: 03_report
+
+# 新增員工 002，打卡，再用員工身分登入
+- tapOn: { id: manage_staff }
+- tapOn: { id: staff_add }
+- tapOn: { id: staff_name }
+- inputText: Mei
+- tapOn: { id: staff_pin }
+- inputText: "5678"
+- hideKeyboard
+- tapOn: { id: dialog_confirm }
+- assertVisible: { id: staff_002 }
+- tapOn: { id: switch_user }
+- tapOn: { id: login_mode_1 }
+# 編號也用畫面上的數字鍵輸入，不會叫出系統鍵盤
+- tapOn: { id: key_2 }
+- tapOn: { id: login_next }
+- tapOn: { id: key_5 }
+- tapOn: { id: key_6 }
+- tapOn: { id: key_7 }
+- tapOn: { id: key_8 }
+- assertVisible: { id: clock_result, text: "Mei 上班 .*" }
+- tapOn: { id: login_mode_0 }
+- tapOn: { id: key_2 }
+- tapOn: { id: login_next }
+- tapOn: { id: key_5 }
+- tapOn: { id: key_6 }
+- tapOn: { id: key_7 }
+- tapOn: { id: key_8 }
+- assertVisible: { id: nav_pos }
+- assertVisible: { id: current_user, text: "Mei" }
+
+# 員工看不到管理、作廢、補貨
+- assertNotVisible: { id: nav_manage }
+- assertNotVisible: { id: backup_banner }
+- tapOn: { id: nav_board }
+- assertNotVisible: { id: "void_#001" }
+- tapOn: { id: nav_stock }
+- assertNotVisible: { id: stock_restock }
+- takeScreenshot: 04_staff_view
+
+# 錯的 PIN 不能登入
+- tapOn: { id: switch_user }
+- tapOn: { id: key_1 }
+- tapOn: { id: login_next }
+- tapOn: { id: key_0 }
+- tapOn: { id: key_0 }
+- tapOn: { id: key_0 }
+- tapOn: { id: key_0 }
+- assertVisible: "員工編號或 PIN 不對"
+
+# 老闆登入，切換主題與語言（這台平板的設定）
+- tapOn: { id: login_change_code }
+- tapOn: { id: key_clear }
+- tapOn: { id: key_1 }
+- tapOn: { id: login_next }
+- tapOn: { id: key_1 }
+- tapOn: { id: key_2 }
+- tapOn: { id: key_3 }
+- tapOn: { id: key_4 }
+- tapOn: { id: nav_manage }
+- tapOn: { id: manage_settings }
+- tapOn: { id: theme_2 }
+- takeScreenshot: 05_dark
+- tapOn: { id: theme_1 }
+- tapOn: { id: language_2 }
+- extendedWaitUntil:
+    visible: "This tablet"
+    timeout: 10000
+- assertVisible: "Order"
+- takeScreenshot: 06_english
+- tapOn: { id: language_1 }
+- extendedWaitUntil:
+    visible: "這台平板"
+    timeout: 10000

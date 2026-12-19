@@ -1,0 +1,23 @@
+promotions:
+SELECT * FROM promotion WHERE deleted_at IS NULL ORDER BY created_at;
+
+promotionTargets:
+SELECT t.* FROM promotion_target t JOIN promotion p ON p.id = t.promotion_id WHERE p.deleted_at IS NULL;
+
+insertPromotion:
+INSERT INTO promotion(id, name, kind, scope, pay_percent, days_mask, start_time, end_time, start_date, end_date, active, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updatePromotion:
+UPDATE promotion
+SET name = ?, kind = ?, scope = ?, pay_percent = ?, days_mask = ?, start_time = ?, end_time = ?, start_date = ?, end_date = ?, active = ?, updated_at = ?
+WHERE id = ?;
+
+deletePromotion:
+UPDATE promotion SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+deleteTargets:
+DELETE FROM promotion_target WHERE promotion_id = ?;
+
+insertTarget:
+INSERT INTO promotion_target(promotion_id, target_id) VALUES (?, ?);
